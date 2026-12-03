@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HelliQ | یادگیری هوشمند</title>
+  <meta name="description" content="HelliQ — بازی آموزشی پایه‌های هفتم تا نهم با سوال، مرور هوشمند، ابزارها و ماجرای مدرسهٔ شناور">
+  <meta name="theme-color" content="#0f0f1a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c5cfc'/%3E%3Cstop offset='1' stop-color='%2322c55e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M36 8 18 36h12l-3 20 19-30H33z' fill='white'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="splash" class="splash"><div class="sp-logo">⚡</div><div class="sp-name">HelliQ</div><div class="sp-bar"><i></i></div></div>
+<canvas id="bgCanvas" class="bg-canvas" aria-hidden="true"></canvas>
+<canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
+<div id="app" class="app" data-mode="solo" data-skin="default" data-subject="math">
+  <header class="top-bar glass-bar">
+    <div class="brand">
+      <button type="button" id="profileBtn" class="icon-btn profile-btn" title="پروفایل">👤</button>
+      <span class="logo"><i data-ic="zap"></i></span>
+      <span class="brand-name">HelliQ</span>
+    </div>
+    <div class="top-actions">
+      <button type="button" id="themeBtn" class="icon-btn" title="تم" data-ic="moon"></button>
+      <button type="button" id="musicBtn" class="icon-btn" title="موسیقی" data-ic="music"></button>
+      <button type="button" id="soundBtn" class="icon-btn" title="صدا" data-ic="volume"></button>
+      <button type="button" id="moreBtn" class="icon-btn" title="منو" data-ic="grid"></button>
+    </div>
+  </header>
+  <div id="moreSheet" class="more-sheet glass hidden">
+    <button type="button" class="more-item" id="storyBtn"><span class="mi" data-ic="school"></span><span class="mt">ماجرای مدرسهٔ شناور</span></button>
+    <button type="button" class="more-item" id="achBtn"><span class="mi" data-ic="award"></span><span class="mt">دستاوردها</span></button>
+    <button type="button" class="more-item" id="reportBtn"><span class="mi" data-ic="trend"></span><span class="mt">گزارش پیشرفت</span></button>
+    <button type="button" class="more-item" id="statsBtn"><span class="mi" data-ic="chart"></span><span class="mt">آمار هفته</span></button>
+    <button type="button" class="more-item" id="notesBtn"><span class="mi" data-ic="notes"></span><span class="mt">جزوه</span></button>
+    <button type="button" class="more-item" id="pdfsBtn"><span class="mi" data-ic="file"></span><span class="mt">PDFهای من</span></button>
+    <button type="button" class="more-item" id="toolsBtn"><span class="mi" data-ic="grid"></span><span class="mt">ابزارها</span></button>
+    <button type="button" class="more-item" id="skinBtn"><span class="mi" data-ic="palette"></span><span class="mt">پوسته</span></button>
+    <button type="button" class="more-item" id="glassBtn"><span class="mi" data-ic="layers"></span><span class="mt">شیشه‌ای</span></button>
+    <button type="button" class="more-item" id="viewBtn"><span class="mi" data-ic="eye"></span><span class="mt">نمایش و پس‌زمینه</span></button>
+    <button type="button" class="more-item" id="infoBtn"><span class="mi" data-ic="info"></span><span class="mt">راهنما</span></button>
+  </div>
+  <div id="moreBackdrop" class="more-backdrop hidden"></div>
+
+  <div id="notifyBar" class="notify-bar" role="status" aria-live="polite"></div>
+
+  <main class="main">
+    <div id="loadError" class="load-error glass hidden">
+      <b>⚠️ سؤال‌ها بارگذاری نشد</b>
+      <p>فایل <code dir="ltr">questions.json</code> پیدا نشد یا باز نشد. صفحه را با <b>Live Server</b> در VS Code یا با دستور <code dir="ltr">python -m http.server</code> اجرا کن (باز کردن مستقیم فایل index.html کار نمی‌کند).</p>
+    </div>
+    <section id="setupScreen" class="screen active">
+      <div class="setup-card glass">
+        <div class="hero" aria-hidden="true">
+          <svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice">
+            <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--mode-accent)" stop-opacity=".55"/><stop offset="1" stop-color="var(--mode-accent)" stop-opacity="0"/></linearGradient></defs>
+            <rect width="400" height="120" fill="url(#sky)"/>
+            <g class="cloud c1"><ellipse cx="70" cy="70" rx="34" ry="11"/><ellipse cx="94" cy="62" rx="22" ry="10"/><ellipse cx="50" cy="64" rx="18" ry="8"/></g>
+            <g class="cloud c2"><ellipse cx="330" cy="40" rx="30" ry="9"/><ellipse cx="350" cy="34" rx="18" ry="8"/></g>
+            <g class="island"><path d="M140 82 Q200 100 260 82 L240 96 Q200 118 160 96Z" class="isl-rock"/><path d="M140 82 Q200 72 260 82 Q200 90 140 82Z" class="isl-top"/><rect x="178" y="52" width="44" height="30" class="sch-wall"/><path d="M172 54 L200 34 L228 54Z" class="sch-roof"/><rect x="195" y="64" width="10" height="18" class="sch-door"/><rect x="183" y="58" width="8" height="8" class="sch-win"/><rect x="209" y="58" width="8" height="8" class="sch-win"/><path d="M200 34 V20" class="sch-pole"/><path d="M200 20 L214 25 L200 30Z" class="sch-flag"/></g>
+            <g class="spark"><circle cx="262" cy="46" r="3"/><circle cx="130" cy="38" r="2"/><circle cx="300" cy="78" r="2"/></g>
+          </svg>
+        </div>
+        <div class="setup-head">
+          <div>
+            <h1 class="title">HelliQ</h1>
+            <p class="subtitle">یادگیری هوشمند</p>
+          </div>
+          <div class="setup-quick">
+            <button type="button" id="dailyChallengeBtn" class="quick-chip" title="چالش روزانه"><i data-ic="sun"></i></button>
+            <button type="button" id="weeklyTaskBtn" class="quick-chip" title="وظایف"><i data-ic="calendar"></i></button>
+            <button type="button" id="storyQuickBtn" class="quick-chip" title="داستان"><i data-ic="school"></i></button>
+            <button type="button" id="lbBtn" class="quick-chip" title="جدول"><i data-ic="trophy"></i></button>
+            <button type="button" id="reviewBtn" class="quick-chip" title="مرور غلط‌ها"><i data-ic="clipboard"></i></button>
+          </div>
+        </div>
+        <div class="stats-row compact top-stats">
+          <div class="stat"><span class="stat-label">بانک</span><span id="bankPoints" class="stat-value">۰</span></div>
+          <div class="stat"><span class="stat-label">بهترین</span><span id="bestScore" class="stat-value">۰</span></div>
+          <div class="stat stat-btn" id="rankStat" role="button" tabindex="0" title="سطح من"><span class="stat-label">سطح</span><span id="playerRank" class="stat-value">مبتدی</span></div>
+          <div class="stat" id="streakStat"><span class="stat-label">استریک</span><span class="stat-value"><i class="flame" data-ic="flame"></i><span id="streakVal">۰</span></span></div>
+          <div class="stat"><span class="stat-label">وظایف روزانه</span><span id="taskMini" class="stat-value">—</span></div>
+        </div>
+
+        <div class="mode-switch" id="modeSwitch">
+          <div class="mode-pill" id="modePill"></div>
+          <button type="button" class="mode-btn active" data-mode="solo"><i data-ic="user"></i><span>سولو</span></button>
+          <button type="button" class="mode-btn" data-mode="practice"><i data-ic="bookopen"></i><span>تمرین</span></button>
+          <button type="button" class="mode-btn" data-mode="compete"><i data-ic="globe"></i><span>آنلاین</span></button>
+          <button type="button" class="mode-btn" data-mode="duo"><i data-ic="users"></i><span>دو نفره</span></button>
+        </div>
+
+        <div id="practiceSub" class="practice-sub hidden">
+          <button type="button" class="sub-btn active" data-sub="drill">تمرین عادی</button>
+          <button type="button" class="sub-btn" data-sub="exam">حالت امتحان</button>
+          <button type="button" class="sub-btn" data-sub="smart"><i data-ic="target"></i> مرور هوشمند</button>
+        </div>
+        <p id="smartHint" class="smart-hint hidden"></p>
+        <div id="examOpts" class="exam-opts hidden">
+          <label class="chk"><input type="checkbox" id="optTimed" checked> زمان‌دار</label>
+          <label class="chk" id="optLivesWrap"><input type="checkbox" id="optLives" checked> با جان</label>
+          <div id="examExtra" class="exam-extra hidden">
+            <div class="exam-type-row">
+              <button type="button" class="exam-type active" data-etype="عادی">عادی</button>
+              <button type="button" class="exam-type" data-etype="سمپاد">سمپاد</button>
+              <button type="button" class="exam-type" data-etype="نمونه دولتی">نمونه دولتی</button>
+              <button type="button" class="exam-type" data-etype="خرداد">خرداد</button>
+            </div>
+            <div class="seg" id="examKind"><button type="button" class="seg-btn on" data-kind="test">تستی</button><button type="button" class="seg-btn" data-kind="desc">تشریحی (تایپی)</button></div>
+            <div class="count-row"><span>تعداد سؤال</span>
+              <div class="stepper" id="examStepper"><button type="button" aria-label="کمتر">−</button><input id="examCountInput" type="text" inputmode="numeric" value="۱۵" aria-label="تعداد سؤال"><button type="button" aria-label="بیشتر">+</button></div>
+            </div>
+            <small id="examMaxHint" class="max-hint"></small>
+            <div id="chapterPick" class="chapter-pick" style="display:none"></div>
+          </div>
+          <div id="smartExtra" class="exam-extra hidden">
+            <div class="count-row"><span>تعداد سؤال مرور</span>
+              <div class="stepper" id="smartStepper"><button type="button" aria-label="کمتر">−</button><input id="smartCountInput" type="text" inputmode="numeric" value="۱۰" aria-label="تعداد سؤال مرور"><button type="button" aria-label="بیشتر">+</button></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pick-row">
+          <button type="button" class="pick-card glass" id="openGradePick">
+            <span class="pick-label">پایه</span>
+            <span class="pick-value" id="gradeDisplay">هفتم</span>
+          </button>
+          <button type="button" class="pick-card glass" id="openSubjectPick">
+            <span class="pick-label">درس</span>
+            <span class="pick-value" id="subjectDisplay">📐 ریاضی</span>
+          </button>
+        </div>
+
+        <button type="button" id="startBtn" class="btn primary full"><i data-ic="play"></i> شروع</button>
+      </div>
+    </section>
+
+    <!-- Grade picker sheet -->
+    <div id="gradeSheet" class="picker-sheet glass hidden">
+      <h3>انتخاب پایه</h3>
+      <div class="picker-grid" id="gradePicker">
+        <button type="button" class="picker-opt active" data-value="7">هفتم</button>
+        <button type="button" class="picker-opt" data-value="8">هشتم</button>
+        <button type="button" class="picker-opt" data-value="9">نهم</button>
+      </div>
+      <button type="button" class="btn secondary full" id="closeGradePick">تأیید</button>
+    </div>
+    <div id="subjectSheet" class="picker-sheet glass hidden">
+      <h3>انتخاب درس</h3>
+      <div class="picker-grid subjects" id="subjectPicker">
+        <button type="button" class="picker-opt active" data-value="math">📐 ریاضی</button>
+        <button type="button" class="picker-opt" data-value="science">🔬 تجربی</button>
+        <button type="button" class="picker-opt" data-value="literature">📖 ادبیات</button>
+        <button type="button" class="picker-opt" data-value="social">🏛️ مطالعات</button>
+        <button type="button" class="picker-opt" data-value="english">🔤 انگلیسی</button>
+        <button type="button" class="picker-opt" data-value="religious">🕌 دینی</button>
+        <button type="button" class="picker-opt" data-value="geo">🌍 جغرافیا</button>
+      </div>
+      <button type="button" class="btn secondary full" id="closeSubjectPick">تأیید</button>
+    </div>
+    <div id="pickerBackdrop" class="more-backdrop hidden"></div>
+
+    <section id="gameScreen" class="screen">
+      <div class="game-header">
+        <div class="game-info">
+          <span>امتیاز: <b id="score">۰</b></span>
+          <span>دور: <b id="roundNum">۱</b></span>
+          <span>سوال: <b id="qNum">۱</b> / <b id="qTotal">۶</b></span>
+          <span id="livesRow">❤️❤️❤️</span>
+        </div>
+        <button type="button" id="exitRoundBtn" class="exit-btn">✕</button>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" id="overallProgress"></div></div>
+      <div class="timer-wrap"><div class="timer-bar" id="timerBar"></div><span id="timerText" class="timer-text">۲۰</span></div>
+      <div class="question-card glass">
+        <div class="q-meta">
+          <span id="qSource" class="badge source hidden"></span>
+          <span id="qChapter" class="badge"></span>
+          <span id="qSkill" class="badge skill"></span>
+          <span id="qDiff" class="badge diff"></span>
+        </div>
+        <div id="qImage" class="q-image hidden"></div>
+        <h2 id="questionText" class="question-text"></h2>
+        <div id="options" class="options"></div>
+        <p id="feedback" class="feedback"></p>
+        <div id="explainBox" class="explain-box hidden"></div>
+      </div>
+      <div id="helpsBar" class="helps-bar">
+        <span class="help-cost">هر کمک ۵ امتیاز</span>
+        <button type="button" class="help-chip" data-help="5050">۵۰/۵۰</button>
+        <button type="button" class="help-chip" data-help="hint">راهنما</button>
+        <button type="button" class="help-chip" data-help="skip">رد کردن</button>
+      </div>
+      <div class="game-actions">
+        <button type="button" id="nextBtn" class="btn primary full hidden">سؤال بعدی ←</button>
+      </div>
+    </section>
+
+    <section id="duoScreen" class="screen">
+      <div class="duo-top">
+        <div class="duo-player p1">
+          <span class="duo-label">بازیکن ۱</span>
+          <span>امتیاز: <b id="score1">۰</b></span>
+          <span id="lives1">❤️❤️❤️</span>
+        </div>
+        <button type="button" id="duoExitBtn" class="exit-btn">✕</button>
+        <div class="duo-player p2">
+          <span class="duo-label">بازیکن ۲</span>
+          <span>امتیاز: <b id="score2">۰</b></span>
+          <span id="lives2">❤️❤️❤️</span>
+        </div>
+      </div>
+      <div class="duo-split">
+        <div class="duo-half" id="duoHalf1">
+          <div class="duo-timer-wrap"><div class="duo-timer-bar" id="timerBar1"></div><span id="timer1">۲۰</span></div>
+          <div class="duo-q" id="qText1"></div>
+          <div class="duo-opts" id="opts1"></div>
+          <p class="duo-fb" id="fb1"></p>
+          <div class="duo-done hidden" id="done1">جان تمام شد 💔</div>
+        </div>
+        <div class="duo-divider"></div>
+        <div class="duo-half" id="duoHalf2">
+          <div class="duo-timer-wrap"><div class="duo-timer-bar" id="timerBar2"></div><span id="timer2">۲۰</span></div>
+          <div class="duo-q" id="qText2"></div>
+          <div class="duo-opts" id="opts2"></div>
+          <p class="duo-fb" id="fb2"></p>
+          <div class="duo-done hidden" id="done2">جان تمام شد 💔</div>
+        </div>
+      </div>
+      <div class="duo-bottom">
+        <span>سوال <b id="duoQNum">۱</b> / ۶</span>
+        <button type="button" id="duoNextBtn" class="btn primary hidden">سوال بعدی</button>
+      </div>
+    </section>
+
+    <section id="descScreen" class="screen">
+      <div class="glass panel-card desc-card">
+        <div class="desc-top"><button type="button" id="descExit" class="exit-btn">✕</button><div class="d-meta"><span id="descCount"></span><span id="descTimer" class="d-timer"></span><span id="descLives"></span></div></div>
+        <div class="d-progress"><i id="descBar"></i></div>
+        <div class="q-badges" id="descBadges"></div>
+        <div class="question-text desc-q" id="descQ"></div>
+        <textarea id="descInput" class="desc-input" rows="8" placeholder="پاسخ خودت را کامل و با جمله‌بندی درست اینجا بنویس…" dir="rtl"></textarea>
+        <div class="desc-hint">برای رفتن به سؤال بعد <b>Ctrl + Enter</b> هم کار می‌کند.</div>
+        <div class="desc-actions"><button type="button" id="descSkip" class="btn secondary">رد کردن</button><button type="button" id="descNext" class="btn primary">ثبت و بعدی</button></div>
+      </div>
+    </section>
+
+    <section id="descResult" class="screen">
+      <div class="glass panel-card">
+        <div class="dr-head"><div class="dr-ring"><b id="descPct">۰٪</b></div><div><h2>پاسخ‌نامهٔ آزمون تشریحی</h2><p id="descMsg" class="muted-p"></p><div id="descCounts" class="dr-counts"></div></div></div>
+        <div id="descEval" class="summary-card"></div>
+        <div id="descResBody" class="dr-list"></div>
+        <div class="result-actions">
+          <button type="button" id="descPdf" class="btn primary"><span class="h-ic" data-ic="download"></span> دانلود PDF پاسخ‌نامه</button>
+          <button type="button" id="descPdfOpen" class="btn secondary"><span class="h-ic" data-ic="eye"></span> مشاهدهٔ PDF</button>
+          <button type="button" id="descAgain" class="btn secondary">آزمون جدید</button>
+          <button type="button" id="descHome" class="btn secondary">منوی اصلی</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultScreen" class="screen">
+      <div class="result-card glass">
+        <div class="result-icon" id="resultIcon">🏆</div>
+        <h2 id="resultTitle">دور تمام شد!</h2>
+        <div class="final-score" id="finalScore">۰</div>
+        <p id="resultMessage" class="result-msg"></p>
+        <div class="summary-box">
+          <div class="sum-item"><span>درست</span><b id="sumCorrect">۰</b></div>
+          <div class="sum-item"><span>غلط</span><b id="sumWrong">۰</b></div>
+          <div class="sum-item"><span>نزده</span><b id="sumSkip">۰</b></div>
+        </div>
+        <div id="skillAnalysis" class="skill-analysis"></div>
+        <div id="summaryCard" class="summary-card glass hidden"></div>
+        <div id="duoResultBox" class="duo-result hidden"></div>
+        <div id="examPdfRow" class="exam-pdf-row hidden"><button type="button" id="examPdfBtn" class="btn primary"><span class="h-ic" data-ic="download"></span> دانلود PDF آزمون (همهٔ سوال‌ها)</button><button type="button" id="examPdfOpen" class="btn secondary"><span class="h-ic" data-ic="eye"></span> مشاهده</button></div>
+        <div class="result-actions">
+          <button type="button" id="shareBtn" class="btn secondary">📤 اشتراک‌گذاری</button>
+          <button type="button" id="nextRoundBtn" class="btn primary">دور بعدی 🔥</button>
+          <button type="button" id="restartBtn" class="btn secondary">منوی اصلی</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="reviewScreen" class="screen">
+      <div class="glass panel-card">
+        <h2><span class="h-ic" data-ic="clipboard"></span> مرور سوالات غلط</h2>
+        <div class="review-toolbar glass-panel">
+          <div class="review-modes">
+            <label class="rev-chk"><input type="checkbox" class="rev-mode" value="solo" checked> سولو</label>
+            <label class="rev-chk"><input type="checkbox" class="rev-mode" value="practice" checked> تمرین</label>
+            <label class="rev-chk"><input type="checkbox" class="rev-mode" value="exam" checked> امتحان</label>
+            <label class="rev-chk"><input type="checkbox" class="rev-mode" value="daily" checked> چالش روزانه</label>
+          </div>
+          <label class="rev-chk"><input type="checkbox" id="showExplainChk" checked> پاسخ تشریحی</label>
+        </div>
+        <div id="reviewList" class="review-list"></div>
+        <button type="button" id="reviewPdfBtn" class="btn primary full hidden">📄 دانلود PDF همین غلط‌ها</button>
+        <button type="button" id="reviewBack" class="btn secondary full">بازگشت</button>
+      </div>
+    </section>
+
+    <section id="lbScreen" class="screen">
+      <div class="glass panel-card">
+        <div class="lb-head">
+          <h2><span class="h-ic" data-ic="trophy"></span> جدول امتیازات</h2>
+          <button type="button" id="lbRefresh" class="icon-btn hidden" title="رفرش دو نفره">🔄</button>
+        </div>
+        <div class="lb-tabs">
+          <button type="button" class="lb-tab active" data-lb="solo">سولو</button>
+          <button type="button" class="lb-tab" data-lb="practice">تمرین</button>
+          <button type="button" class="lb-tab" data-lb="duo">دو نفره</button>
+        </div>
+        <div id="lbBody" class="lb-body"></div>
+        <button type="button" id="lbBack" class="btn secondary full">بازگشت</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="lifeModal" class="modal hidden">
+    <div class="modal-content glass">
+      <button type="button" class="modal-close" id="closeLifeModal">✕</button>
+      <h2>❤️ جانت تموم شد</h2>
+      <p>برای ادامهٔ همین دور می‌تونی ۳ جان بخری.</p>
+      <p>هزینهٔ ۳ جان: <b id="lifeCostShow">۱۵</b> امتیاز</p>
+      <p>امتیاز بانک تو: <b id="lifeBankShow">۰</b></p>
+      <div class="life-timer-wrap"><div id="lifeTimerBar" class="life-timer-bar"></div></div>
+      <p id="lifeTimerText">۱۵</p>
+      <div class="result-actions">
+        <button type="button" id="buyLifeBtn" class="btn primary full">خرید جان</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modeOverlay" class="mode-overlay hidden">
+    <div class="mode-overlay-card glass">
+      <button type="button" class="mode-overlay-close" id="closeModeOverlay">✕</button>
+      <div id="modeOverlayIcon" style="font-size:3rem">⚔️</div>
+      <h2 id="modeOverlayTitle">رقابت آنلاین</h2>
+      <p id="modeOverlayText">این بخش هنوز راه‌اندازی نشده است.</p>
+      <button type="button" id="modeOverlayBack" class="btn primary full">برگشت</button>
+    </div>
+  </div>
+
+  <div id="musicModal" class="modal hidden">
+    <div class="modal-content glass music-panel">
+      <button type="button" class="modal-close" id="closeMusic">✕</button>
+      <h2 class="music-title"><span class="h-ic" data-ic="music"></span> موسیقی و صدا</h2>
+      <div class="music-list" id="musicList">
+        <button type="button" class="music-item active" data-track="calm">مه آرام</button>
+        <button type="button" class="music-item" data-track="forest">نسیم</button>
+        <button type="button" class="music-item" data-track="night">شب آرام</button>
+        <button type="button" class="music-item" data-track="focus">تمرکز نرم</button>
+        <button type="button" class="music-item" data-track="soft">پیانوی ملایم</button>
+        <button type="button" class="music-item" data-track="energy">رود آرام</button>
+        <button type="button" class="music-item" data-track="pulse">مهتاب</button>
+        <label class="music-item music-upload" id="uploadMusicLabel">آپلود آهنگ (با نام)
+          <input type="file" id="musicFile" accept="audio/*" hidden>
+        </label>
+      </div>
+      <button type="button" id="musicPlayPause" class="btn primary full">⏸ توقف</button>
+      <p class="music-hint" id="musicHint">مه آرام</p>
+      <div class="vol-row"><span data-ic="music"></span><input type="range" id="volMusic" min="0" max="100" value="85" dir="ltr" aria-label="حجم موسیقی"><small>موسیقی</small></div>
+      <div class="vol-row"><span data-ic="volume"></span><input type="range" id="volSfx" min="0" max="100" value="90" dir="ltr" aria-label="حجم افکت‌ها"><small>افکت‌ها</small></div>
+    </div>
+  </div>
+
+  <div id="achModal" class="modal hidden">
+    <div class="modal-content glass">
+      <button type="button" class="modal-close" id="closeAch">✕</button>
+      <h2><span class="h-ic" data-ic="award"></span> دستاوردها</h2>
+      <div id="achList" class="ach-list"></div>
+    </div>
+  </div>
+
+  <div id="statsModal" class="modal hidden">
+    <div class="modal-content glass">
+      <button type="button" class="modal-close" id="closeStats">✕</button>
+      <h2><span class="h-ic" data-ic="chart"></span> آمار هفتگی</h2>
+      <div id="statsBody"></div>
+    </div>
+  </div>
+
+  <div id="skinModal" class="modal hidden">
+    <div class="modal-content glass">
+      <button type="button" class="modal-close" id="closeSkin">✕</button>
+      <h2><span class="h-ic" data-ic="palette"></span> پوسته</h2>
+      <div class="skin-grid">
+        <button type="button" class="skin-btn" data-skin="default">پیش‌فرض بنفش</button>
+        <button type="button" class="skin-btn" data-skin="ocean">اقیانوس</button>
+        <button type="button" class="skin-btn" data-skin="sunset">غروب</button>
+        <button type="button" class="skin-btn" data-skin="forest">جنگل</button>
+        <button type="button" class="skin-btn" data-skin="rose">رز</button>
+        <button type="button" class="skin-btn" data-skin="orchid">ارغوانی</button>
+        <button type="button" class="skin-btn" data-skin="royal">آبی سلطنتی</button>
+        <button type="button" class="skin-btn" data-skin="gold">طلایی</button>
+        <button type="button" class="skin-btn" data-skin="midnight">نیمه‌شب</button>
+        <button type="button" class="skin-btn" data-skin="lime">لیمویی</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="profileModal" class="modal hidden">
+    <div class="modal-content glass">
+      <button type="button" class="modal-close" id="closeProfile">✕</button>
+      <h2><span class="h-ic" data-ic="user"></span> پروفایل</h2>
+      <div class="avatar-preview-wrap"><div id="avatarPreview" class="avatar-preview rk0">😎</div><small id="rankLabel"></small></div>
+      <div class="avatar-pick" id="avatarPick"></div>
+      <label class="form-label">نام کاربری</label>
+      <input type="text" id="usernameInput" class="text-input" maxlength="16" placeholder="مثلاً Ali">
+      <button type="button" id="saveProfileBtn" class="btn primary full">ثبت</button>
+    </div>
+  </div>
+
+  <div id="duoGate" class="modal hidden">
+    <div class="modal-content glass">
+      <button type="button" class="modal-close" id="closeDuoGate">✕</button>
+      <h2><span class="h-ic" data-ic="users"></span> آماده‌سازی دو نفره</h2>
+      <div class="duo-gate-grid">
+        <div class="duo-gate-card">
+          <div class="duo-gate-title">بازیکن راست</div>
+          <div class="avatar-pick small" id="duoAvatarPick1"></div>
+          <input type="text" id="duoUser1" class="text-input" maxlength="16" placeholder="نام بازیکن ۱">
+        </div>
+        <div class="duo-gate-card">
+          <div class="duo-gate-title">بازیکن چپ</div>
+          <div class="avatar-pick small" id="duoAvatarPick2"></div>
+          <input type="text" id="duoUser2" class="text-input" maxlength="16" placeholder="نام بازیکن ۲">
+        </div>
+      </div>
+      <div class="duo-ctrl-row">
+        <div class="duo-ctrl-card" id="duoCtrl1">
+          <span id="duoCtrlLabel1">بازیکن ۱: کیبورد ۱۲۳۴</span>
+        </div>
+        <button type="button" id="swapDuoCtrl" class="btn secondary duo-swap">⇄ تعویض کنترل</button>
+        <div class="duo-ctrl-card" id="duoCtrl2">
+          <span id="duoCtrlLabel2">بازیکن ۲: موس</span>
+        </div>
+      </div>
+      <p class="duo-ctrl-hint">پیش‌فرض: بازیکن ۱ با کلیدهای ۱ تا ۴ — بازیکن ۲ با موس. نمی‌توانند یکسان باشند.</p>
+      <button type="button" id="duoStartBtn" class="btn primary full">شروع مسابقه</button>
+    </div>
+  </div>
+
+  <div id="infoModal" class="modal hidden">
+    <div class="modal-content glass">
+      <button type="button" class="modal-close" id="closeInfo">✕</button>
+      <h2><span class="h-ic" data-ic="info"></span> راهنمای HelliQ</h2>
+      <div class="guide info-body">
+        <div class="g-sec"><h3><span class="em">🎓</span> HelliQ چیست؟</h3><p>بازی آموزشی برای پایه‌های <b>هفتم تا نهم</b> با هزاران ترکیب از سوال‌های ریاضی، تجربی، ادبیات، مطالعات، انگلیسی، دینی و جغرافیا. هر سوال یک توضیح کوتاه دارد تا فقط حفظ نکنی، بفهمی.</p></div>
+        <div class="g-sec"><h3><span class="em">🎮</span> حالت‌های بازی</h3><ul>
+          <li>🧍 <b>سولو:</b> تک‌نفره با ۳ جان؛ امتیاز بگیر و رکورد بزن.</li>
+          <li>📚 <b>تمرین:</b> سه نوع دارد: <b>عادی</b>، <b>امتحان</b> (سمپاد، نمونه، خرداد…) و <b>مرور هوشمند 🎯</b> که فقط از غلط‌های خودت سوال می‌دهد؛ دو بار درست جواب بدهی از لیست غلط‌ها حذف می‌شود.</li>
+          <li>👥 <b>دو نفره:</b> دو بازیکن روی یک دستگاه با نام و آواتار.</li>
+          <li>🌐 <b>آنلاین:</b> به‌زودی با سرور!</li></ul></div>
+        <div class="g-sec"><h3><span class="em">🔥</span> استریک و وظایف</h3><p>هر روز یک دور بازی کن تا زنجیرهٔ <b>استریک</b> بزرگ‌تر شود و پاداش بگیری. وظیفهٔ روزانه <b>+۱۰</b> و وظیفهٔ هفتگی <b>+۳۰</b> امتیاز دارد؛ با انجامش یک اعلان بالای صفحه می‌بینی. 🏆</p></div>
+        <div class="g-sec"><h3><span class="em">🏫</span> ماجرای مدرسهٔ شناور</h3><p>مدرسه در «مهِ فراموشی» پایین می‌آید! با <b>دورهای خوب</b> (حداقل دو‌سوم درست) کریستال هر بال را روشن کن و فصل‌های داستان را باز کن. ✨</p></div>
+        <div class="g-sec"><h3><span class="em">📓</span> جزوه و گزارش</h3><ul>
+          <li>📄 <b>جزوه:</b> PDF جزوه‌هایت را بارگذاری کن و کنار بازی بخوان.</li>
+          <li>📝 <b>مرور غلط‌ها:</b> هر غلط با توضیح ذخیره می‌شود؛ همه را PDF کن (در «PDFها» می‌ماند).</li>
+          <li>📈 <b>گزارش:</b> نمودار پیشرفت، نقاط قوت و ضعف و پیشنهاد تمرین با دانلود PDF.</li></ul></div>
+        <div class="g-sec"><h3><span class="em">🧰</span> ابزارها (منوی بالا)</h3><p>🧮 ماشین‌حساب · ⏱️ تایمر تمرکز · ∑ فرمول‌نامه · 🔄 تبدیل واحد · ⚛️ جدول تناوبی · 🔤 دیکشنری با تلفظ</p></div>
+        <div class="g-sec"><h3><span class="em">🎵</span> موسیقی و ظاهر</h3><p>۷ آهنگ آرام داخلی داری و می‌توانی <b>هر چند آهنگ خودت</b> را در «آلبوم من» بگذاری؛ تا همیشه در همین دستگاه می‌ماند. تم روشن/تاریک، پوسته، اندازهٔ متن و حالت تمرکز در «نمایش» هستند. 🌗</p></div>
+        <div class="g-sec"><h3><span class="em">⌨️</span> میان‌بر</h3><p>در سوال‌ها با کلیدهای <b>۱ تا ۴</b> جواب بده و با <b>Enter</b> برو سوال بعد.</p></div>
+        <p class="g-tip" id="bankSrc"></p>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="glassModal" class="modal hidden">
+    <div class="modal-content glass">
+      <button type="button" class="modal-close" id="closeGlass">✕</button>
+      <h2><span class="h-ic" data-ic="layers"></span> شدت شیشه‌ای</h2>
+      <p class="muted-p"><b>۱۰</b> = حالت معمولی و مات (پیش‌فرض). هرچه عدد کمتر شود، پنجره‌ها شیشه‌ای‌تر می‌شوند ولی رنگ‌ها همان می‌ماند.</p>
+      <label class="glass-label">مقدار شیشه‌ای بودن: <b id="glassValLabel">۱۰</b></label>
+      <input type="range" id="glassRange" min="1" max="10" value="10" dir="ltr" class="glass-range">
+      <div class="glass-preview glass">پیش‌نمایش شیشه</div>
+    </div>
+  </div>
+
+  <div id="notesModal" class="modal hidden">
+    <div class="modal-content glass wide">
+      <button type="button" class="modal-close" id="closeNotes">✕</button>
+      <h2><span class="h-ic" data-ic="notes"></span> جزوه</h2>
+      <div class="seg" id="notesTabs"><button type="button" class="seg-btn on" data-nt="mine">جزوه</button><button type="button" class="seg-btn" data-nt="wrong">کارت غلط</button><button type="button" class="seg-btn" data-nt="eval">کارت ارزیابی</button></div>
+      <div id="notesBody" class="notes-body"></div>
+    </div>
+  </div>
+
+  <div id="pdfViewer" class="pdf-viewer hidden">
+    <div class="viewer-bar"><b id="viewerTitle"></b><div><button type="button" id="viewerOpen" class="btn secondary">باز کردن در تب جدید</button><button type="button" id="viewerDl" class="btn secondary">دانلود</button><button type="button" id="viewerClose" class="icon-btn viewer-close" data-ic="x"></button></div></div>
+    <div id="viewerFrame" class="viewer-frame"></div>
+  </div>
+
+  <div id="toolModal" class="modal hidden">
+    <div class="modal-content glass tool-card">
+      <button type="button" class="modal-close" id="closeTool">✕</button>
+      <h2 id="toolTitle"></h2>
+      <div id="toolBody" class="tool-body"></div>
+    </div>
+  </div>
+
+  <div id="reportModal" class="modal hidden">
+    <div class="modal-content glass wide">
+      <button type="button" class="modal-close" id="closeReport">✕</button>
+      <h2><span class="h-ic" data-ic="trend"></span> گزارش پیشرفت</h2>
+      <div id="reportBody" class="report-body"></div>
+    </div>
+  </div>
+
+  <div id="viewModal" class="modal hidden">
+    <div class="modal-content glass">
+      <button type="button" class="modal-close" id="closeView">✕</button>
+      <h2><span class="h-ic" data-ic="eye"></span> نمایش و دسترسی</h2>
+      <p class="muted-p">اندازهٔ متن</p>
+      <div class="seg" id="fsSeg"><button type="button" class="seg-btn" data-fs="1">کوچک</button><button type="button" class="seg-btn" data-fs="2">معمولی</button><button type="button" class="seg-btn" data-fs="3">بزرگ</button><button type="button" class="seg-btn" data-fs="4">خیلی بزرگ</button></div>
+      <label class="switch-row"><span><b>حالت تمرکز</b><small>در حین بازی همه‌چیز غیر از سوال کم‌رنگ می‌شود</small></span><input type="checkbox" id="tgFocus" class="switch"></label>
+      <p class="muted-p" style="margin:10px 0 4px">پس‌زمینهٔ متحرک (بدون مزاحمت برای دیدن)</p>
+      <div class="bg-grid" id="bgPick"></div>
+      <label class="switch-row"><span><b>انیمیشن و کانفتی</b><small>برای راحتی چشم می‌توانی خاموش کنی</small></span><input type="checkbox" id="tgMotion" class="switch"></label>
+    </div>
+  </div>
+
+  <div id="tasksModal" class="modal hidden">
+    <div class="modal-content glass">
+      <button type="button" class="modal-close" id="closeTasks">✕</button>
+      <h2><span class="h-ic" data-ic="calendar"></span> وظایف</h2>
+      <div id="tasksBody" class="tasks-body"></div>
+    </div>
+  </div>
+
+  <div id="storyModal" class="modal hidden">
+    <div class="modal-content glass story-modal wide">
+      <button type="button" class="modal-close" id="closeStory">✕</button>
+      <h2><span class="h-ic" data-ic="school"></span> ماجرای مدرسهٔ شناور</h2>
+      <div class="story-tabs">
+        <button type="button" class="story-tab active" data-stab="school">ماجرا</button>
+        <button type="button" class="story-tab" data-stab="map">بال‌های مدرسه</button>
+        <button type="button" class="story-tab" data-stab="diary">دفتر خاطرات</button>
+      </div>
+      <div id="storyPanel" class="story-panel"></div>
+    </div>
+  </div>
+
+  <div id="toolsHub" class="modal hidden">
+    <div class="modal-content glass hub-card">
+      <button type="button" class="modal-close" id="closeHub">✕</button>
+      <h2><span class="h-ic" data-ic="grid"></span> ابزارها</h2>
+      <div class="hub-grid">
+        <button type="button" class="hub-tile" id="calcBtn"><i data-ic="calc"></i><b>ماشین‌حساب</b><small>جمع، ضرب، درصد و ±</small></button>
+        <button type="button" class="hub-tile" id="pomoBtn"><i data-ic="timer"></i><b>تایمر تمرکز</b><small>پومودورو ۲۵/۵</small></button>
+        <button type="button" class="hub-tile" id="formulaBtn"><i data-ic="sigma"></i><b>فرمول‌نامه</b><small>بیش از ۱۳۰ فرمول</small></button>
+        <button type="button" class="hub-tile" id="convBtn"><i data-ic="convert"></i><b>تبدیل واحد</b><small>۸ دستهٔ کامل</small></button>
+        <button type="button" class="hub-tile" id="tableBtn"><i data-ic="atom"></i><b>جدول تناوبی</b><small>۱۱۸ عنصر با ویژگی‌ها</small></button>
+        <button type="button" class="hub-tile" id="dictBtn"><i data-ic="lang"></i><b>دیکشنری</b><small>انگلیسی ⇄ فارسی</small></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="rankModal" class="modal hidden">
+    <div class="modal-content glass">
+      <button type="button" class="modal-close" id="closeRank">✕</button>
+      <h2><span class="h-ic" data-ic="award"></span> سطح من</h2>
+      <div id="rankBody"></div>
+    </div>
+  </div>
+
+  <div id="calcModal" class="modal hidden">
+    <div class="modal-content glass calc-card">
+      <button type="button" class="modal-close" id="closeCalc">✕</button>
+      <h2><span class="h-ic" data-ic="calc"></span> ماشین حساب</h2>
+      <div class="calc-screen" dir="ltr">
+        <div id="calcExpr" class="calc-expr">&nbsp;</div>
+        <div id="calcDisplay" class="calc-display">۰</div>
+      </div>
+      <div class="calc-pad" id="calcPad" dir="ltr">
+        <button type="button" data-k="C" class="ck fn">C</button>
+        <button type="button" data-k="⌫" class="ck fn">⌫</button>
+        <button type="button" data-k="%" class="ck fn">%</button>
+        <button type="button" data-k="/" class="ck op">÷</button>
+        <button type="button" data-k="7" class="ck">۷</button>
+        <button type="button" data-k="8" class="ck">۸</button>
+        <button type="button" data-k="9" class="ck">۹</button>
+        <button type="button" data-k="*" class="ck op">×</button>
+        <button type="button" data-k="4" class="ck">۴</button>
+        <button type="button" data-k="5" class="ck">۵</button>
+        <button type="button" data-k="6" class="ck">۶</button>
+        <button type="button" data-k="-" class="ck op">−</button>
+        <button type="button" data-k="1" class="ck">۱</button>
+        <button type="button" data-k="2" class="ck">۲</button>
+        <button type="button" data-k="3" class="ck">۳</button>
+        <button type="button" data-k="+" class="ck op">+</button>
+        <button type="button" data-k="±" class="ck fn">+/−</button>
+        <button type="button" data-k="0" class="ck">۰</button>
+        <button type="button" data-k="." class="ck">.</button>
+        <button type="button" data-k="=" class="ck eq">=</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pdfsModal" class="modal hidden">
+    <div class="modal-content glass">
+      <button type="button" class="modal-close" id="closePdfs">✕</button>
+      <h2><span class="h-ic" data-ic="file"></span> PDFهای من</h2>
+      <p class="muted-p">PDFهایی که از «مرور غلط‌ها» دانلود کرده‌ای اینجا می‌مانند و هر وقت بخواهی می‌توانی دوباره دانلودشان کنی.</p>
+      <div id="pdfList" class="pdf-list"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast glass hidden"></div>
+  <div id="achToast" class="ach-toast hidden"></div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
